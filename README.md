@@ -4,6 +4,22 @@ Yazman is a web-based clothing and tailoring management platform designed to sim
 
 Built with Flask and MySQL, the platform provides customers with an organised shopping experience while giving administrators tools to manage products, customers and orders.
 
+
+## Screenshots
+
+### Homepage
+![Yazman Homepage](screenshots/homepage.jpeg)
+
+### Customer Account
+![Yazman Account](screenshots/account.jpeg)
+
+### About Yazman
+![About Yazman](screenshots/about.jpeg)
+
+### Order Management
+![Yazman Orders](screenshots/order.jpeg)
+
+
 ## Features
 
 ### Customer Features
