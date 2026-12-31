@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }} — Yazman Admin{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <a href="{{ url_for('admin.orders') }}" class="back-link">← Back to Orders</a>
+        <h1 class="page-title">Order #{{ order.id }}</h1>
+
+        <div class="order-detail-grid">
+
+            <!-- Customer Info -->
+            <div class="detail-card">
+                <h2>Customer</h2>
+                <p><strong>Name:</strong> {{ order.customer_name }}</p>
+                <p><strong>Email:</strong> {{ order.customer_email }}</p>
+                <p><strong>Phone:</strong> {{ order.phone }}</p>
+                <p><strong>Address:</strong> {{ order.address }}</p>
+                <p><strong>Delivery Method:</strong> {{ order.delivery_method | title }}</p>
+                <p><strong>Measurement Method:</strong>
+                    {% if order.measurement_method == 'visit_shop' %}
+                    Visit Our Shop
+                    {% elif order.measurement_method == 'home_service' %}
+                    Home Service
+                    {% elif order.measurement_method == 'whatsapp' %}
+                    Send via WhatsApp
+                    {% elif order.measurement_method == 'manual_input' %}
+                    Manual Input (see measurements below)
+                    {% else %}
+                    {{ order.measurement_method | replace('_', ' ') | title }}
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Order Status -->
+            <!-- Order Status -->
+            <div class="detail-card">
+                <h2>Status</h2>
+                <p>Current: <span class="status-badge status-badge--{{ order.status }}">{{ order.status.replace('_', '
+                        ') | title }}</span></p>
+
+                {% if order.status == 'pending_request' %}
+                <!-- APPROVE FORM -->
+                <div class="approval-box">
+                    <h3>Approve Request</h3>
+                    <form action="{{ url_for('admin.approve', order_id=order.id) }}" method="POST">
+                        <div class="form-group">
+                            <label>Deposit Amount (₦)</label>
+                            <input type="number" name="deposit_amount" step="0.01" placeholder="e.g. 15000" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Notes to Customer (optional)</label>
+                            <textarea name="admin_notes" rows="3"
+                                placeholder="e.g. Please come in for measurements on Monday"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn--primary btn--full">Approve & Set Deposit</button>
+                    </form>
+
+                    <!-- REJECT FORM -->
+                    <form action="{{ url_for('admin.reject', order_id=order.id) }}" method="POST"
+                        style="margin-top:1rem;">
+                        <div class="form-group">
+                            <label>Reason for Rejection (optional)</label>
+                            <textarea name="admin_notes" rows="2"
+                                placeholder="e.g. Item currently out of stock"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn--danger btn--full"
+                            onclick="return confirm('Reject this request?')">
+                            Reject Request
+                        </button>
+                    </form>
+                </div>
+
+                {% elif order.status in ['approved', 'deposit_paid', 'in_production', 'ready', 'delivered'] %}
+                <!-- STATUS UPDATE FOR APPROVED ORDERS -->
+                <form action="{{ url_for('admin.update_status', order_id=order.id) }}" method="POST"
+                    style="margin-top:1rem;">
+                    <select name="status" class="select-input">
+                        <option value="approved" {% if order.status=='approved' %}selected{% endif %}>Approved</option>
+                        <option value="deposit_paid" {% if order.status=='deposit_paid' %}selected{% endif %}>Deposit
+                            Paid</option>
+                        <option value="in_production" {% if order.status=='in_production' %}selected{% endif %}>In
+                            Production</option>
+                        <option value="ready" {% if order.status=='ready' %}selected{% endif %}>Ready</option>
+                        <option value="delivered" {% if order.status=='delivered' %}selected{% endif %}>Delivered
+                        </option>
+                        <option value="cancelled" {% if order.status=='cancelled' %}selected{% endif %}>Cancelled
+                        </option>
+                    </select>
+                    <button type="submit" class="btn btn--primary btn--sm" style="margin-top:.5rem;">
+                        Update Status
+                    </button>
+                </form>
+
+                {% if order.deposit_amount %}
+                <p style="margin-top:1rem; font-size:.9rem;">
+                    <strong>Deposit Required:</strong>
+                    ₦{{ '{:,.0f}'.format(order.deposit_amount) }}
+                </p>
+                <p style="font-size:.9rem;">
+                    <strong>Deposit Paid:</strong>
+                    {{ 'Yes' if order.deposit_paid else 'No' }}
+                </p>
+                {% endif %}
+
+                {% else %}
+                <p style="margin-top:.75rem; font-size:.9rem; color:var(--clr-error);">
+                    This request was cancelled.
+                </p>
+                {% endif %}
+
+                {% if order.admin_notes %}
+                <div style="margin-top:1rem; padding:1rem; background:var(--clr-bg);
+                    border-radius:var(--radius-md); border:1px solid var(--clr-border);">
+                    <p style="font-size:.8rem; color:var(--clr-muted); margin-bottom:.25rem;">Admin Notes</p>
+                    <p style="font-size:.9rem;">{{ order.admin_notes }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Order Items + Measurements -->
+            <h2 style="margin-top:2rem;">Items & Measurements</h2>
+            {% for item in items %}
+            <div class="measurement-block">
+                <h3>{{ item.product_name }} × {{ item.quantity }}</h3>
+                <p><strong>Price:</strong> ₦{{ '{:,.0f}'.format(item.price) }} each</p>
+
+                <div class="measurement-grid">
+                    <div><label>Chest</label>
+                        <p>{{ item.chest or '—' }} cm</p>
+                    </div>
+                    <div><label>Shoulder</label>
+                        <p>{{ item.shoulder or '—' }} cm</p>
+                    </div>
+                    <div><label>Sleeve Length</label>
+                        <p>{{ item.sleeve_length or '—' }} cm</p>
+                    </div>
+                    <div><label>Neck</label>
+                        <p>{{ item.neck or '—' }} cm</p>
+                    </div>
+                    <div><label>Full Length</label>
+                        <p>{{ item.full_length or '—' }} cm</p>
+                    </div>
+                    <div><label>Waist</label>
+                        <p>{{ item.waist or '—' }} cm</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+</section>
+{% endblock %}

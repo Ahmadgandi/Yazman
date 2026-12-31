@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Yazman Admin{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="admin-header">
+            <h1 class="page-title">Dashboard</h1>
+            <a href="{{ url_for('admin.logout') }}" class="btn btn--ghost">Logout</a>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <p class="stat-card__number">{{ stats.total_products }}</p>
+                <p class="stat-card__label">Active Products</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-card__number">{{ stats.total_orders }}</p>
+                <p class="stat-card__label">Total Orders</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-card__number">{{ stats.pending_orders }}</p>
+                <p class="stat-card__label">Pending Orders</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-card__number">{{ stats.total_users }}</p>
+                <p class="stat-card__label">Registered Users</p>
+            </div>
+        </div>
+
+        <div class="admin-nav-cards">
+            <a href="{{ url_for('admin.products') }}" class="admin-nav-card">
+                <h2>Products</h2>
+                <p>Add, edit, or remove products from the store.</p>
+            </a>
+            <a href="{{ url_for('admin.orders') }}" class="admin-nav-card">
+                <h2>Orders</h2>
+                <p>View all customer orders and update their status.</p>
+            </a>
+            <a href="{{ url_for('admin.requests') }}" class="admin-nav-card">
+                <h2>Pending Requests</h2>
+                <p>Review and approve new outfit requests from customers.</p>
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

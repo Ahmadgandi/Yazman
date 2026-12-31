@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}My Requests — Yazman{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <h1 class="page-title">My Requests</h1>
+
+        {% if orders %}
+        {% for order in orders %}
+        <div class="tracker-card">
+
+            <div class="tracker-header">
+                <span>Request #{{ order.id }} — {{ order.created_at.strftime('%d %b %Y') }}</span>
+                <span class="status-badge status-badge--{{ order.status }}">
+                    {{ order.status.replace('_', ' ') | title }}
+                </span>
+            </div>
+
+            {% set status_order = [
+            'pending_request', 'reviewed', 'approved',
+            'deposit_paid', 'in_production', 'ready', 'delivered'
+            ] %}
+
+            {% set all_statuses = [
+            ('pending_request', 'Submitted'),
+            ('reviewed', 'Reviewed'),
+            ('approved', 'Approved'),
+            ('deposit_paid', 'Deposit Paid'),
+            ('in_production', 'In Production'),
+            ('ready', 'Ready'),
+            ('delivered', 'Delivered')
+            ] %}
+
+            {% set current_index = status_order.index(order.status) if order.status in status_order else 0 %}
+
+            <div class="tracker-steps">
+                {% for status_key, status_label in all_statuses %}
+                {% set step_index = loop.index0 %}
+
+                <div class="tracker-step
+                            {% if step_index < current_index %}tracker-step--done
+                            {% elif step_index == current_index %}tracker-step--active
+                            {% else %}tracker-step--pending{% endif %}">
+                    <div class="tracker-dot">
+                        {% if step_index < current_index %}✓{% else %}{{ loop.index }}{% endif %} </div>
+                            <p class="tracker-label">{{ status_label }}</p>
+                    </div>
+
+                    {% if not loop.last %}
+                    <div class="tracker-line
+                                {% if step_index < current_index %}tracker-line--done{% endif %}">
+                    </div>
+                    {% endif %}
+
+                    {% endfor %}
+                </div>
+
+                <div class="tracker-actions">
+                    {% if order.status == 'approved' and not order.deposit_paid %}
+                    <a href="{{ url_for('orders.pay_deposit', order_id=order.id) }}"
+                        class="btn btn--primary btn--sm">Pay Deposit</a>
+                    {% elif order.deposit_paid %}
+                    <span style="color:var(--clr-success); font-size:.85rem;">✓ Deposit Paid</span>
+                    {% endif %}
+
+                    {% set wa_message = "Hello Yazman! My name is " + order.full_name + ". I am following up on outfit
+                    request %23" + order.id|string + ". Current status: " + order.status.replace('_', ' ') %}
+                    <a href="https://wa.me/{{ whatsapp_number }}?text={{ wa_message | urlencode }}" target="_blank"
+                        class="btn btn--whatsapp btn--sm">💬 WhatsApp</a>
+                </div>
+
+            </div>
+            {% endfor %}
+
+            {% else %}
+            <div class="empty-state">
+                <p>You have no requests yet.</p>
+                <a href="{{ url_for('main.shop') }}" class="btn btn--primary">Start Shopping</a>
+            </div>
+            {% endif %}
+
+        </div>
+</section>
+{% endblock %}

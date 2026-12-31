@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Pending Requests — Yazman Admin{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="admin-header">
+            <h1 class="page-title">Pending Requests</h1>
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn--ghost">← Dashboard</a>
+        </div>
+
+        {% if requests %}
+        <table class="orders-table">
+            <thead>
+                <tr>
+                    <th>Request #</th>
+                    <th>Customer</th>
+                    <th>Phone</th>
+                    <th>Total Value</th>
+                    <th>Measurement</th>
+                    <th>Delivery</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in requests %}
+                <tr>
+                    <td>#{{ r.id }}</td>
+                    <td>{{ r.customer_name }}</td>
+                    <td>{{ r.phone }}</td>
+                    <td>₦{{ '{:,.0f}'.format(r.total_price) }}</td>
+                    <td>{{ r.measurement_method | replace('_', ' ') | title }}</td>
+                    <td>{{ r.delivery_method | title }}</td>
+                    <td>{{ r.created_at.strftime('%d %b %Y') }}</td>
+                    <td>
+                        <a href="{{ url_for('admin.order_detail', order_id=r.id) }}"
+                            class="btn btn--ghost btn--sm">Review</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty-state">No pending requests at the moment.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

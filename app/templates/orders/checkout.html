@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Checkout — Yazman{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <h1 class="page-title">Request Outfit</h1>
+
+        <form class="checkout-layout" action="{{ url_for('orders.checkout') }}" method="POST">
+
+            <!-- Delivery Details -->
+            <div class="checkout-section">
+                <h2>Your Information</h2>
+
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+                    <input type="text" id="full_name" name="full_name" required placeholder="Ahmad Musa" />
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" required placeholder="+234 800 000 0000" />
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Delivery Address</label>
+                    <textarea id="address" name="address" required rows="3"
+                        placeholder="Street, City, State"></textarea>
+                </div>
+            </div>
+
+            <!-- Delivery Method -->
+            <div class="checkout-section">
+                <h2>Delivery Method</h2>
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="delivery_method" value="pickup" checked />
+                        Pickup from our location
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="delivery_method" value="delivery" />
+                        Delivery to my address
+                    </label>
+                </div>
+            </div>
+
+            <!-- Measurement Method -->
+            <div class="checkout-section">
+                <h2>Measurement Method</h2>
+                <p style="font-size:.9rem; color:var(--clr-muted); margin-bottom:1rem;">
+                    How would you like to provide your measurements?
+                </p>
+
+                <div class="radio-group" id="measurement-options">
+                    <label class="radio-option">
+                        <input type="radio" name="measurement_method" value="visit_shop" checked
+                            onchange="toggleMeasurements(this.value)" />
+                        <div>
+                            <strong>Visit Our Shop</strong>
+                            <p class="radio-desc">Come in and we'll measure you professionally.</p>
+                        </div>
+                    </label>
+
+                    <label class="radio-option">
+                        <input type="radio" name="measurement_method" value="home_service"
+                            onchange="toggleMeasurements(this.value)" />
+                        <div>
+                            <strong>Home Service</strong>
+                            <p class="radio-desc">We come to you. Available within Sokoto.</p>
+                        </div>
+                    </label>
+
+                    <label class="radio-option">
+                        <input type="radio" name="measurement_method" value="whatsapp"
+                            onchange="toggleMeasurements(this.value)" />
+                        <div>
+                            <strong>Send via WhatsApp</strong>
+                            <p class="radio-desc">We'll send you a measurement guide on WhatsApp.</p>
+                        </div>
+                    </label>
+
+                    <label class="radio-option">
+                        <input type="radio" name="measurement_method" value="manual_input"
+                            onchange="toggleMeasurements(this.value)" />
+                        <div>
+                            <strong>Enter Measurements Now</strong>
+                            <p class="radio-desc">I already know my measurements.</p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Measurements — only shown if manual_input selected -->
+            <div class="checkout-section" id="measurements-section" style="display:none;">
+                <h2>Your Measurements <span class="hint">(in centimetres)</span></h2>
+
+                {% for product_id, item in cart.items() %}
+                <div class="measurement-block">
+                    <h3>{{ item.name }}</h3>
+                    <div class="measurement-grid">
+                        {% set prefix = 'measurements_' + product_id + '_' %}
+                        <div class="form-group">
+                            <label>Chest</label>
+                            <input type="number" step="0.1" name="{{ prefix }}chest" placeholder="e.g. 102" />
+                        </div>
+                        <div class="form-group">
+                            <label>Shoulder</label>
+                            <input type="number" step="0.1" name="{{ prefix }}shoulder" placeholder="e.g. 46" />
+                        </div>
+                        <div class="form-group">
+                            <label>Sleeve Length</label>
+                            <input type="number" step="0.1" name="{{ prefix }}sleeve_length" placeholder="e.g. 65" />
+                        </div>
+                        <div class="form-group">
+                            <label>Neck</label>
+                            <input type="number" step="0.1" name="{{ prefix }}neck" placeholder="e.g. 40" />
+                        </div>
+                        <div class="form-group">
+                            <label>Full Length</label>
+                            <input type="number" step="0.1" name="{{ prefix }}full_length" placeholder="e.g. 120" />
+                        </div>
+                        <div class="form-group">
+                            <label>Waist</label>
+                            <input type="number" step="0.1" name="{{ prefix }}waist" placeholder="e.g. 88" />
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Order Summary -->
+            <div class="checkout-section">
+                <h2>Order Summary</h2>
+                {% for product_id, item in cart.items() %}
+                <div class="checkout-item-row">
+                    <span>{{ item.name }} × {{ item.quantity }}</span>
+                    <span>₦{{ '{:,.0f}'.format(item.price * item.quantity) }}</span>
+                </div>
+                {% endfor %}
+
+                <div class="checkout-total">
+                    <strong>Total</strong>
+                    <strong>
+                        ₦{{ '{:,.0f}'.format(cart.values() | sum(attribute='price')) }}
+                    </strong>
+                </div>
+
+                <button type="submit" class="btn btn--primary btn--full">
+                    Request Outfit
+                </button>
+            </div>
+
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleMeasurements(value) {
+        var section = document.getElementById('measurements-section');
+        if (value === 'manual_input') {
+            section.style.display = 'block';
+        } else {
+            section.style.display = 'none';
+        }
+    }
+
+    // Run on page load to match default selection
+    document.addEventListener('DOMContentLoaded', function () {
+        var selected = document.querySelector('input[name="measurement_method"]:checked');
+        if (selected) toggleMeasurements(selected.value);
+    });
+</script>
+{% endblock %}

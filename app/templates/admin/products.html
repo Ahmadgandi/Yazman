@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Products — Yazman Admin{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="admin-header">
+            <h1 class="page-title">Products</h1>
+            <a href="{{ url_for('admin.add_product') }}" class="btn btn--primary">+ Add Product</a>
+        </div>
+
+        {% if products %}
+        <table class="orders-table">
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Featured</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td>
+                        {% if product.image_url %}
+                        <img src="{{ url_for('static', filename=product.image_url) }}" alt="{{ product.name }}"
+                            width="60" height="60" style="object-fit:cover; border-radius:4px;" />
+                        {% else %}
+                        —
+                        {% endif %}
+                    </td>
+                    <td>{{ product.name }}</td>
+                    <td>{{ product.category }}</td>
+                    <td>₦{{ '{:,.0f}'.format(product.price) }}</td>
+                    <td>{{ 'Yes' if product.is_featured else 'No' }}</td>
+                    <td class="table-actions">
+                        <a href="{{ url_for('admin.edit_product', product_id=product.id) }}"
+                            class="btn btn--ghost btn--sm">Edit</a>
+                        <form action="{{ url_for('admin.delete_product_route', product_id=product.id) }}" method="POST"
+                            style="display:inline;">
+                            <button type="submit" class="btn btn--danger btn--sm"
+                                onclick="return confirm('Delete this product?')">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty-state">No products yet. <a href="{{ url_for('admin.add_product') }}">Add one.</a></p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

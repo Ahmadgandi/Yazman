@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Request Submitted — Yazman{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container container--narrow">
+        <div class="confirmation-box">
+            <div class="confirmation-icon">✓</div>
+            <h1>Request Submitted!</h1>
+            <p>Thank you, <strong>{{ order.full_name }}</strong>. Your outfit request has been received and is currently
+                under review.</p>
+            <p class="order-ref">Request #{{ order.id }}</p>
+
+            <!-- Measurement method notice -->
+            <div class="measurement-notice">
+                {% if order.measurement_method == 'visit_shop' %}
+                <p>📍 You selected <strong>Visit Our Shop</strong> for measurements. We will contact you with our
+                    location and availability.</p>
+                {% elif order.measurement_method == 'home_service' %}
+                <p>🏠 You selected <strong>Home Service</strong>. We will contact you to schedule a visit.</p>
+                {% elif order.measurement_method == 'whatsapp' %}
+                <p>📱 You selected <strong>WhatsApp measurements</strong>. Click the button below to send us your
+                    details.</p>
+                {% elif order.measurement_method == 'manual_input' %}
+                <p>📋 Your measurements have been recorded with your request.</p>
+                {% endif %}
+            </div>
+
+            <!-- Order Summary -->
+            <div class="order-summary">
+                {% for item in items %}
+                <div class="checkout-item-row">
+                    <span>{{ item.product_name }} × {{ item.quantity }}</span>
+                    <span>₦{{ '{:,.0f}'.format(item.price * item.quantity) }}</span>
+                </div>
+                {% endfor %}
+                <div class="checkout-total">
+                    <strong>Total</strong>
+                    <strong>₦{{ '{:,.0f}'.format(order.total_price) }}</strong>
+                </div>
+            </div>
+
+            <!-- WhatsApp Button -->
+            {% set wa_message = "Hello Yazman! My name is " + order.full_name + ". I just submitted outfit request %23"
+            + order.id|string + " on your website. I would like to follow up on it." %}
+            <a href="https://wa.me/{{ whatsapp_number }}?text={{ wa_message | urlencode }}" target="_blank"
+                class="btn btn--whatsapp btn--full">
+                💬 Continue on WhatsApp
+            </a>
+
+            <a href="{{ url_for('orders.my_orders') }}" class="btn btn--outline btn--full" style="margin-top:.75rem;">
+                View My Requests
+            </a>
+
+            <a href="{{ url_for('main.shop') }}" class="btn btn--ghost btn--full" style="margin-top:.75rem;">
+                Continue Shopping
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

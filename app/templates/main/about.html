@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}About — Yazman{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container container--narrow">
+        <h1 class="page-title">Our Story</h1>
+
+        <div class="about-body">
+            <p>
+                Yazman was born from a simple belief — that Nigerian men deserve clothing
+                that honours both their heritage and their ambition. Every piece we create
+                is a bridge between the richness of our tradition and the clean lines of
+                modern fashion.
+            </p>
+            <p>
+                We work with premium fabrics and skilled tailors to produce garments that
+                fit the way they should — not off a rack, but shaped precisely to you.
+                Every order comes with a measurement form so your piece is yours alone.
+            </p>
+            <p>
+                Yazman is not just a brand. It is a statement — that elegance is not
+                imported, it is crafted right here.
+            </p>
+        </div>
+
+        <div class="section__cta">
+            <a href="{{ url_for('main.shop') }}" class="btn btn--primary">Shop the Collection</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Edit Product — Yazman Admin{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container container--narrow">
+        <h1 class="page-title">Edit Product</h1>
+
+        <form class="form-card" action="{{ url_for('admin.edit_product', product_id=product.id) }}" method="POST"
+            enctype="multipart/form-data">
+
+            <div class="form-group">
+                <label for="name">Product Name</label>
+                <input type="text" id="name" name="name" value="{{ product.name }}" required />
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="4">{{ product.description or '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="price">Price (₦)</label>
+                <input type="number" id="price" name="price" step="0.01" value="{{ product.price }}" required />
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category</label>
+                <input type="text" id="category" name="category" value="{{ product.category }}" />
+            </div>
+
+            <div class="form-group">
+                <label>Current Image</label>
+                {% if product.image_url %}
+                <img src="{{ url_for('static', filename=product.image_url) }}" alt="{{ product.name }}" width="120"
+                    style="display:block; margin-bottom:.5rem; border-radius:4px;" />
+                {% else %}
+                <p style="color: var(--clr-muted);">No image uploaded.</p>
+                {% endif %}
+                <label for="image">Upload New Image</label>
+                <input type="file" id="image" name="image" accept="image/*" />
+            </div>
+
+            <div class="form-group form-group--checkbox">
+                <input type="checkbox" id="is_featured" name="is_featured" value="1" {% if product.is_featured
+                    %}checked{% endif %} />
+                <label for="is_featured">Feature on homepage</label>
+            </div>
+
+            <button type="submit" class="btn btn--primary btn--full">Save Changes</button>
+            <a href="{{ url_for('admin.products') }}" class="back-link">← Back to Products</a>
+        </form>
+    </div>
+</section>
+{% endblock %}

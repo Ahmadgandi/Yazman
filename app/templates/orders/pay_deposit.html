@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Pay Deposit — Yazman{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container container--narrow">
+        <h1 class="page-title">Pay Deposit</h1>
+
+        <div class="form-card">
+
+            <div class="payment-summary">
+                <p class="payment-label">Request <strong>#{{ order.id }}</strong></p>
+                <p class="payment-label">Customer: <strong>{{ order.full_name }}</strong></p>
+                <p class="payment-label">Total Order Value: <strong>₦{{ '{:,.0f}'.format(order.total_price) }}</strong>
+                </p>
+
+                <div class="payment-deposit-box">
+                    <p>Deposit Required</p>
+                    <h2>₦{{ '{:,.0f}'.format(order.deposit_amount) }}</h2>
+                </div>
+
+                {% if order.admin_notes %}
+                <div class="admin-note-box">
+                    <p class="hint">Note from Yazman:</p>
+                    <p>{{ order.admin_notes }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <button class="btn btn--primary btn--full" id="paystack-btn">
+                Pay ₦{{ '{:,.0f}'.format(order.deposit_amount) }} Now
+            </button>
+
+            <p class="form-footer" style="margin-top:1rem;">
+                Secured by Paystack. Your payment is safe and encrypted.
+            </p>
+
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<script>
+    var orderId = {{ order.id }};
+    var depositKobo = {{ (order.deposit_amount * 100) | int }};
+    var publicKey = '{{ paystack_public_key }}';
+    var userEmail = '{{ session["user_name"] }}@yazman.com';
+
+    document.getElementById('paystack-btn').addEventListener('click', function () {
+        var handler = PaystackPop.setup({
+            key: publicKey,
+            email: userEmail,
+            amount: depositKobo,
+            currency: 'NGN',
+            ref: 'YAZ-' + orderId + '-' + Math.floor(Math.random() * 1000000),
+            metadata: {
+                order_id: orderId,
+                customer_name: '{{ order.full_name }}'
+            },
+            callback: function (response) {
+                window.location.href = '/orders/verify/' + orderId + '?reference=' + response.reference;
+            },
+            onClose: function () {
+                alert('Payment cancelled. You can try again anytime.');
+            }
+        });
+        handler.openIframe();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Orders — Yazman Admin{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="admin-header">
+            <h1 class="page-title">Orders</h1>
+        </div>
+
+        {% if orders %}
+        <table class="orders-table">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Phone</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td>{{ order.customer_name }}</td>
+                    <td>{{ order.phone }}</td>
+                    <td>₦{{ '{:,.0f}'.format(order.total_price) }}</td>
+                    <td>
+                        <span class="status-badge status-badge--{{ order.status }}">
+                            {{ order.status.title() }}
+                        </span>
+                    </td>
+                    <td>{{ order.created_at.strftime('%d %b %Y') }}</td>
+                    <td>
+                        <a href="{{ url_for('admin.order_detail', order_id=order.id) }}"
+                            class="btn btn--ghost btn--sm">View</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty-state">No orders yet.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
